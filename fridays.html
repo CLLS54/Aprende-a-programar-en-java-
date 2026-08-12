@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FRIDAYS · Aprende JavaScript</title>
+<meta name="description" content="FRIDAYS: protocolo de aprendizaje de JavaScript con videos interactivos y ejemplos ejecutables en vivo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Work+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#05070f;
+    --bg-2:#0a0f1d;
+    --panel:#0c1220;
+    --panel-2:#101a2e;
+    --line:rgba(120,160,220,.16);
+    --ink:#d7e2f2;
+    --muted:#8292ad;
+    --gold:#f5b942;
+    --gold-soft:rgba(245,185,66,.14);
+    --cyan:#4de3ff;
+    --red:#ff4d5e;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+    --display:'Orbitron',sans-serif;
+    --body:'Work Sans',system-ui,sans-serif;
+    --r:14px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--body);
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+  /* rejilla HUD de fondo */
+  .grid-bg{
+    position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background:
+      radial-gradient(900px 500px at 75% -10%, rgba(77,227,255,.07), transparent 60%),
+      radial-gradient(700px 500px at 10% 110%, rgba(245,185,66,.06), transparent 60%),
+      linear-gradient(rgba(77,227,255,.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(77,227,255,.045) 1px, transparent 1px);
+    background-size:auto,auto,42px 42px,42px 42px;
+    mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.6) 70%,transparent 100%);
+  }
+  ::selection{background:var(--gold);color:#0a0f1d}
+  a{color:var(--cyan);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  /* ============ NAV ============ */
+  nav{
+    position:fixed;top:0;left:0;right:0;z-index:50;
+    display:flex;align-items:center;gap:22px;
+    padding:0 28px;height:62px;
+    background:rgba(5,7,15,.82);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .brand{display:flex;align-items:center;gap:12px;font-family:var(--display);font-weight:900;letter-spacing:3px;font-size:1.05rem;color:var(--ink)}
+  .brand .dot{color:var(--gold)}
+  .mini-reactor{
+    width:26px;height:26px;border-radius:50%;flex:none;
+    background:radial-gradient(circle at 50% 50%, #fff8e0 0%, #ffe29a 35%, #f5b942 60%, #3a2a08 85%);
+    box-shadow:0 0 14px rgba(245,185,66,.8), inset 0 0 6px rgba(0,0,0,.4);
+    animation:pulse 2.6s ease-in-out infinite;
+  }
+  @keyframes pulse{50%{box-shadow:0 0 22px rgba(245,185,66,1), inset 0 0 6px rgba(0,0,0,.4)}}
+  nav .links{display:flex;gap:26px;margin-left:auto;align-items:center}
+  nav .links a{color:var(--muted);font-size:.92rem;font-weight:500;letter-spacing:.4px;padding:8px 2px;position:relative}
+  nav .links a:hover{color:var(--ink);text-decoration:none}
+  nav .links a.active{color:var(--gold)}
+  nav .links a.active::after{
+    content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--gold);
+    box-shadow:0 0 10px rgba(245,185,66,.8);
+  }
+  .sys-status{
+    font-family:var(--mono);font-size:.7rem;color:#3fbf6f;
+    border:1px solid rgba(63,191,111,.35);border-radius:99px;padding:4px 10px;
+    display:flex;align-items:center;gap:7px;white-space:nowrap;
+  }
+  .sys-status::before{content:"";width:7px;height:7px;border-radius:50%;background:#3fbf6f;box-shadow:0 0 8px #3fbf6f}
+
+  /* ============ HERO ============ */
+  header{
+    min-height:100svh;display:flex;align-items:center;
+    padding:110px 28px 60px;max-width:1180px;margin:0 auto;
+    gap:48px;
+  }
+  .hero-left{flex:1.15}
+  .kicker{
+    font-family:var(--mono);font-size:.8rem;letter-spacing:3px;color:var(--gold);
+    text-transform:uppercase;margin-bottom:18px;
+    display:flex;align-items:center;gap:10px;
+  }
+  .kicker::before{content:"";width:34px;height:1px;background:var(--gold);box-shadow:0 0 8px var(--gold)}
+  h1{
+    font-family:var(--display);font-weight:900;font-size:clamp(3rem,8vw,5.6rem);
+    letter-spacing:6px;line-height:1;margin-bottom:10px;
+  }
+  h1 .cursor{color:var(--gold);animation:blink 1.1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .subtitle{
+    font-family:var(--display);font-weight:500;font-size:clamp(1rem,2vw,1.3rem);
+    color:var(--cyan);letter-spacing:2px;text-transform:uppercase;margin-bottom:22px;
+  }
+  .tagline{color:var(--muted);max-width:56ch;font-size:1.05rem;margin-bottom:30px}
+  .cta-row{display:flex;gap:14px;flex-wrap:wrap}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:9px;
+    min-height:48px;padding:0 24px;border-radius:8px;
+    font-family:var(--display);font-weight:700;letter-spacing:1.5px;font-size:.85rem;text-transform:uppercase;
+    transition:transform .15s ease, box-shadow .2s ease, background .2s ease;
+    cursor:pointer;border:1px solid transparent;
+  }
+  .btn:hover{text-decoration:none;transform:translateY(-2px)}
+  .btn-gold{background:var(--gold);color:#14100a;box-shadow:0 0 24px rgba(245,185,66,.35)}
+  .btn-gold:hover{box-shadow:0 0 34px rgba(245,185,66,.6)}
+  .btn-ghost{border-color:var(--line);color:var(--ink);background:transparent}
+  .btn-ghost:hover{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 18px rgba(77,227,255,.2)}
+  .btn:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+  .stats{
+    display:flex;gap:34px;margin-top:44px;flex-wrap:wrap;
+    font-family:var(--mono);
+  }
+  .stat b{display:block;font-size:1.5rem;color:var(--gold);font-weight:600}
+  .stat span{font-size:.72rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+
+  /* reactor de arco */
+  .hero-right{flex:1;display:grid;place-items:center}
+  .reactor{
+    position:relative;width:min(340px,72vw);aspect-ratio:1;border-radius:50%;
+    background:
+      radial-gradient(circle at 50% 50%, #fffbe8 0%, #ffefb8 10%, #ffd97a 22%, #f5b942 34%, #7a5412 46%, #0a0f1d 58%, #05070f 70%);
+    box-shadow:
+      0 0 90px rgba(245,185,66,.35),
+      0 0 220px rgba(77,227,255,.14),
+      inset 0 0 60px rgba(255,220,140,.35);
+  }
+  .reactor::before{
+    content:"";position:absolute;inset:11%;border-radius:50%;
+    border:3px solid rgba(77,227,255,.85);
+    border-top-color:transparent;border-bottom-color:transparent;
+    animation:spin 7s linear infinite;
+  }
+  .reactor::after{
+    content:"";position:absolute;inset:24%;border-radius:50%;
+    border:2px dashed rgba(245,185,66,.75);
+    animation:spin 11s linear infinite reverse;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .reactor .core{
+    position:absolute;inset:38%;border-radius:50%;
+    background:radial-gradient(circle at 50% 50%, #fff 0%, #ffe9a8 45%, #f5b942 100%);
+    box-shadow:0 0 34px rgba(255,220,140,.95);
+    animation:pulse 2.6s ease-in-out infinite;
+  }
+
+  /* ============ SECCIONES ============ */
+  section{padding:96px 28px;max-width:1180px;margin:0 auto;scroll-margin-top:70px}
+  .sec-head{margin-bottom:44px}
+  .sec-head .tag{font-family:var(--mono);font-size:.75rem;letter-spacing:3px;color:var(--cyan);text-transform:uppercase}
+  .sec-head h2{
+    font-family:var(--display);font-weight:700;font-size:clamp(1.6rem,3.6vw,2.4rem);
+    letter-spacing:2px;margin:10px 0 10px;text-transform:uppercase;
+  }
+  .sec-head h2 em{font-style:normal;color:var(--gold)}
+  .sec-head p{color:var(--muted);max-width:70ch}
+
+  /* aparición al hacer scroll */
+  .reveal{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}
+  .reveal.visible{opacity:1;transform:none}
+
+  /* ============ RUTA ============ */
+  .roadmap{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .step{
+    position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
+    padding:26px 24px 24px;transition:border-color .2s ease, transform .2s ease;
+  }
+  .step:hover{border-color:rgba(245,185,66,.55);transform:translateY(-3px)}
+  .step .num{
+    font-family:var(--display);font-weight:900;font-size:2.1rem;color:transparent;
+    -webkit-text-stroke:1px rgba(245,185,66,.7);line-height:1;margin-bottom:14px;
+  }
+  .step h3{font-family:var(--display);font-size:1rem;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px}
+  .step p{color:var(--muted);font-size:.92rem}
+  .step a.vid-link{display:inline-block;margin-top:14px;font-family:var(--mono);font-size:.78rem;color:var(--cyan)}
+
+  /* ============ VIDEOS ============ */
+  .featured-video{
+    display:grid;grid-template-columns:1.5fr 1fr;gap:26px;align-items:center;
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
+    padding:26px;margin-bottom:26px;
+  }
+  .vid-frame{position:relative;width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000;border:1px solid var(--line);cursor:pointer}
+  .vid-frame img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s ease}
+  .vid-frame::after{
+    content:"";position:absolute;inset:0;background:rgba(0,0,0,.15);
+    opacity:1;transition:opacity .2s ease;
+  }
+  .vid-frame.playing img{transform:scale(1.05)}
+  .vid-frame.playing::after{opacity:0}
+  .play-btn{
+    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    width:68px;height:68px;border-radius:50%;border:0;
+    background:var(--gold);color:#14100a;
+    display:flex;align-items:center;justify-content:center;
+    font-size:22px;font-family:var(--display);font-weight:800;
+    box-shadow:0 0 24px rgba(245,185,66,.5);
+    cursor:pointer;transition:transform .2s ease,box-shadow .2s ease;
+    z-index:2;
+  }
+  .play-btn:hover{transform:translate(-50%,-50%) scale(1.08);box-shadow:0 0 32px rgba(245,185,66,.7)}
+  .vid-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .feat-info h3{font-family:var(--display);font-size:1.15rem;letter-spacing:1px;margin-bottom:8px}
+  .feat-info .meta{font-family:var(--mono);font-size:.78rem;color:var(--muted);margin-bottom:12px;display:block}
+  .feat-info .meta b{color:var(--gold);font-weight:600}
+  .feat-info p{color:var(--muted);font-size:.93rem;margin-bottom:16px}
+  .badge{display:inline-block;font-family:var(--mono);font-size:.7rem;letter-spacing:2px;text-transform:uppercase;color:var(--gold);border:1px solid rgba(245,185,66,.5);padding:4px 10px;border-radius:99px;margin-bottom:12px}
+  .video-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+  .vcard{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
+    overflow:hidden;transition:border-color .2s ease, transform .2s ease;
+    display:flex;flex-direction:column;
+  }
+  .vcard:hover{border-color:rgba(77,227,255,.5);transform:translateY(-3px)}
+  .vcard .vid-thumb{
+    position:relative;width:100%;aspect-ratio:16/9;background:#000;border-bottom:1px solid var(--line);
+    cursor:pointer;overflow:hidden;
+  }
+  .vcard .vid-thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s ease}
+  .vcard .vid-thumb .play-btn{
+    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    width:56px;height:56px;border-radius:50%;border:0;
+    background:var(--gold);color:#14100a;
+    display:flex;align-items:center;justify-content:center;
+    font-size:18px;font-family:var(--display);font-weight:800;
+    box-shadow:0 0 18px rgba(245,185,66,.5);
+    cursor:pointer;transition:transform .2s ease,box-shadow .2s ease;
+    z-index:2;
+  }
+  .vcard .vid-thumb .play-btn:hover{transform:translate(-50%,-50%) scale(1.08);box-shadow:0 0 26px rgba(245,185,66,.7)}
+  .vcard .vid-thumb iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .vcard .body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .vcard h4{font-family:var(--display);font-size:.95rem;letter-spacing:.5px;line-height:1.4}
+  .vcard .meta{font-family:var(--mono);font-size:.74rem;color:var(--muted)}
+  .vcard .meta b{color:var(--gold);font-weight:600}
+  .vcard ul{list-style:none;margin:6px 0 10px}
+  .vcard ul li{color:var(--muted);font-size:.85rem;padding-left:16px;position:relative}
+  .vcard ul li::before{content:"▸";position:absolute;left:0;color:var(--cyan)}
+  .vcard .yt{font-family:var(--mono);font-size:.76rem;color:var(--cyan);margin-top:auto}
+
+  /* ============ PLAYGROUND ============ */
+  .playground{
+    background:linear-gradient(180deg,var(--bg-2),var(--bg));
+    border:1px solid var(--line);border-radius:var(--r);overflow:hidden;
+  }
+  .pg-topbar{
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+    padding:12px 16px;border-bottom:1px solid var(--line);
+    background:var(--panel);
+  }
+  .traffic{display:flex;gap:7px;margin-right:14px}
+  .traffic i{width:11px;height:11px;border-radius:50%;display:block}
+  .traffic i:nth-child(1){background:#ff5f56}.traffic i:nth-child(2){background:#ffbd2e}.traffic i:nth-child(3){background:#27c93f}
+  .pg-topbar .title{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin-right:auto}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap}
+  .tab{
+    font-family:var(--mono);font-size:.78rem;color:var(--muted);
+    background:transparent;border:1px solid var(--line);border-radius:7px;
+    padding:7px 13px;cursor:pointer;transition:all .15s ease;min-height:34px;
+  }
+  .tab:hover{color:var(--ink);border-color:var(--muted)}
+  .tab.active{color:#14100a;background:var(--gold);border-color:var(--gold);font-weight:600}
+  .tab:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+  .pg-main{display:grid;grid-template-columns:1fr 1fr}
+  .editor-wrap{border-right:1px solid var(--line);display:flex;flex-direction:column}
+  .editor-wrap textarea{
+    width:100%;min-height:300px;resize:vertical;
+    background:var(--bg);color:#c8e6f5;border:0;outline:none;
+    font-family:var(--mono);font-size:.86rem;line-height:1.7;
+    padding:18px;tab-size:2;
+  }
+  .pg-actions{display:flex;gap:10px;padding:12px 16px;border-top:1px solid var(--line);background:var(--panel)}
+  .btn-run{background:var(--gold);color:#14100a}
+  .btn-run:hover{box-shadow:0 0 24px rgba(245,185,66,.5)}
+  .btn-mini{
+    font-family:var(--mono);font-size:.78rem;color:var(--muted);
+    background:transparent;border:1px solid var(--line);border-radius:7px;
+    padding:8px 14px;cursor:pointer;min-height:38px;transition:all .15s ease;
+  }
+  .btn-mini:hover{color:var(--ink);border-color:var(--muted)}
+  .btn-mini:focus-visible,.btn-run:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+  .kbd{margin-left:auto;font-family:var(--mono);font-size:.72rem;color:var(--muted);align-self:center}
+  .output-wrap{display:flex;flex-direction:column;background:var(--bg)}
+  .output-head{
+    font-family:var(--mono);font-size:.72rem;letter-spacing:2px;text-transform:uppercase;
+    color:var(--muted);padding:12px 16px;border-bottom:1px solid var(--line);
+    display:flex;align-items:center;gap:8px;
+  }
+  .output-head::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold)}
+  #salida{
+    flex:1;min-height:300px;padding:16px 18px;
+    font-family:var(--mono);font-size:.86rem;line-height:1.75;overflow:auto;
+  }
+  #salida .line{white-space:pre-wrap;word-break:break-word}
+  #salida .line.dim{color:var(--muted)}
+  #salida .line.err{color:var(--red)}
+  .empty-state{color:var(--muted);opacity:.7}
+
+  /* ============ TIPS ============ */
+  .tips-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:34px}
+  .tip-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px}
+  .tip-card h3{font-family:var(--display);font-size:.92rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+  .tip-card p{color:var(--muted);font-size:.93rem}
+  .tip-machine{
+    display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+    background:var(--panel);border:1px solid rgba(245,185,66,.4);border-radius:var(--r);
+    padding:20px 24px;
+  }
+  .tip-machine .label{font-family:var(--mono);font-size:.72rem;letter-spacing:2px;color:var(--gold);text-transform:uppercase}
+  #tip-text{flex:1;min-width:260px;color:var(--ink);font-size:.95rem}
+  #tip-text.hop{animation:hop .35s ease}
+  @keyframes hop{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:none}}
+
+  /* ============ FOOTER ============ */
+  footer{
+    border-top:1px solid var(--line);background:var(--bg-2);
+    padding:44px 28px 50px;text-align:center;
+  }
+  footer .f-brand{font-family:var(--display);font-weight:900;letter-spacing:4px;font-size:1.1rem;margin-bottom:10px}
+  footer .f-brand .dot{color:var(--gold)}
+  footer .quote{color:var(--muted);font-style:italic;font-size:.92rem;margin-bottom:8px}
+  footer .legal{font-family:var(--mono);font-size:.7rem;color:#5c6a85;letter-spacing:.5px}
+  #toTop{
+    position:fixed;right:22px;bottom:22px;z-index:40;
+    width:46px;height:46px;border-radius:10px;border:1px solid var(--line);
+    background:var(--panel);color:var(--gold);font-family:var(--display);font-size:1rem;font-weight:700;
+    cursor:pointer;opacity:0;pointer-events:none;transition:opacity .25s ease, transform .2s ease;
+  }
+  #toTop.show{opacity:1;pointer-events:auto}
+  #toTop:hover{transform:translateY(-3px);border-color:var(--gold)}
+  #toTop:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+
+  @media (max-width:920px){
+    header{flex-direction:column;text-align:center;padding-top:120px}
+    .hero-left{order:2}
+    .hero-right{order:1}
+    .kicker{justify-content:center}
+    .kicker::before{display:none}
+    .cta-row,.stats{justify-content:center}
+    .roadmap{grid-template-columns:1fr 1fr}
+    .featured-video{grid-template-columns:1fr}
+    .pg-main{grid-template-columns:1fr}
+    .editor-wrap{border-right:0;border-bottom:1px solid var(--line)}
+    .tips-grid{grid-template-columns:1fr}
+    nav .links{display:none}
+  }
+  @media (max-width:600px){
+    .roadmap,.video-grid{grid-template-columns:1fr}
+    .kbd{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001s !important;transition-duration:.001s !important;scroll-behavior:auto !important}
+    .reveal{opacity:1;transform:none}
+  }
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+
+<!-- ================= NAV ================= -->
+<nav>
+  <div class="brand"><span class="mini-reactor"></span>FRIDAY<span class="dot">S</span></div>
+  <div class="links">
+    <a href="#ruta" data-target="ruta">Ruta</a>
+    <a href="#videos" data-target="videos">Videos</a>
+    <a href="#playground" data-target="playground">Playground</a>
+    <a href="#tips" data-target="tips">Tips</a>
+  </div>
+  <div class="sys-status">SISTEMA ONLINE</div>
+</nav>
+
+<!-- ================= HERO ================= -->
+<header id="inicio">
+  <div class="hero-left">
+    <div class="kicker">Stark Industries · Protocolo de aprendizaje</div>
+    <h1>FRIDAY<span class="cursor">_</span></h1>
+    <div class="subtitle">Tu asistente para dominar JavaScript</div>
+    <p class="tagline">
+      Videos interactivos incrustados, ejemplos funcionales que podés ejecutar
+      en tu propio navegador y una ruta clara de cero a código real.
+      Sin humo, sin humo de repulsores: solo práctica.
+    </p>
+    <div class="cta-row">
+      <a class="btn btn-gold" href="#videos">Comenzar a aprender</a>
+      <a class="btn btn-ghost" href="#playground">Ir al playground</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>5</b><span>videos verificados</span></div>
+      <div class="stat"><b>4</b><span>ejemplos en vivo</span></div>
+      <div class="stat"><b>$0</b><span>costo total</span></div>
+      <div class="stat"><b>100%</b><span>en tu navegador</span></div>
+    </div>
+  </div>
+  <div class="hero-right" aria-hidden="true">
+    <div class="reactor"><div class="core"></div></div>
+  </div>
+</header>
+
+<!-- ================= RUTA ================= -->
+<section id="ruta">
+  <div class="sec-head reveal">
+    <div class="tag">01 · Plan de vuelo</div>
+    <h2>Ruta de <em>aprendizaje</em></h2>
+    <p>Seis etapas, en orden. Cada una apunta al video que la cubre y termina en el playground para que lo pruebes con tus manos.</p>
+  </div>
+  <div class="roadmap">
+    <div class="step reveal"><div class="num">01</div><h3>Fundamentos</h3><p>Variables, tipos de datos, operadores y la consola. Tu primer console.log.</p><a class="vid-link" href="#v1">→ Ver video</a></div>
+    <div class="step reveal"><div class="num">02</div><h3>Control de flujo</h3><p>if / else, switch y operadores ternarios: que el código decida.</p><a class="vid-link" href="#v2">→ Ver video</a></div>
+    <div class="step reveal"><div class="num">03</div><h3>Funciones</h3><p>Declaración, funciones flecha, parámetros y return. Tu caja de herramientas.</p><a class="vid-link" href="#v3">→ Ver video</a></div>
+    <div class="step reveal"><div class="num">04</div><h3>Arrays y objetos</h3><p>map, filter, reduce, destructuración y spread. Datos bajo control.</p><a class="vid-link" href="#v3">→ Ver video</a></div>
+    <div class="step reveal"><div class="num">05</div><h3>DOM y eventos</h3><p>Seleccionar elementos, modificarlos y reaccionar a clicks. La web cobra vida.</p><a class="vid-link" href="#v4">→ Ver video</a></div>
+    <div class="step reveal"><div class="num">06</div><h3>Proyecto real</h3><p>Construí algo tuyo: calculadora, lista de tareas, lo que sea. Ahí se aprende de verdad.</p><a class="vid-link" href="#v5">→ Ver video</a></div>
+  </div>
+</section>
+
+<!-- ================= VIDEOS ================= -->
+<section id="videos">
+  <div class="sec-head reveal">
+    <div class="tag">02 · Arsenal audiovisual</div>
+    <h2>Videos <em>interactivos</em></h2>
+    <p>Reproducilos acá mismo, sin salir de la página. Son los cursos más valorados por la comunidad; los enlacé desde sus canales oficiales.</p>
+  </div>
+
+  <div class="featured-video reveal" id="v1">
+    <div class="vid-frame" data-video="PkZNo7MFNFg">
+      <img src="https://img.youtube.com/vi/PkZNo7MFNFg/maxresdefault.jpg" alt="Miniatura del video: Learn JavaScript — Full Course for Beginners">
+      <button class="play-btn">▶</button>
+    </div>
+    <div class="feat-info">
+      <span class="badge">★ Recomendado para empezar</span>
+      <h3>Learn JavaScript — Full Course for Beginners</h3>
+      <span class="meta">freeCodeCamp.org · <b>~3 h 26 m</b></span>
+      <p>El curso insignia de freeCodeCamp: cubre variables, funciones, objetos, arrays, closures, clases y async/await, con decenas de ejercicios integrados.</p>
+      <a class="btn btn-ghost" href="https://www.youtube.com/watch?v=PkZNo7MFNFg" target="_blank" rel="noopener">Ver en YouTube</a>
+    </div>
+  </div>
+
+  <div class="video-grid">
+    <div class="vcard reveal" id="v2">
+      <div class="vid-thumb" data-video="W6NZfCO5SIk">
+        <img src="https://img.youtube.com/vi/W6NZfCO5SIk/maxresdefault.jpg" alt="Miniatura del video: JavaScript Course for Beginners">
+        <button class="play-btn">▶</button>
+      </div>
+      <div class="body">
+        <h4>JavaScript Course for Beginners</h4>
+        <span class="meta">Programming with Mosh · <b>~1 h 48 m</b></span>
+        <ul>
+          <li>Primer paso a web development</li>
+          <li>Conceptos claros, sin rodeos</li>
+          <li>Perfecto para fundamentos</li>
+        </ul>
+        <a class="yt" href="https://www.youtube.com/watch?v=W6NZfCO5SIk" target="_blank" rel="noopener">youtube.com/watch?v=W6NZfCO5SIk</a>
+      </div>
+    </div>
+
+    <div class="vcard reveal" id="v3">
+      <div class="vid-thumb" data-video="hdI2bqOjy3c">
+        <img src="https://img.youtube.com/vi/hdI2bqOjy3c/maxresdefault.jpg" alt="Miniatura del video: JavaScript Crash Course For Beginners">
+        <button class="play-btn">▶</button>
+      </div>
+      <div class="body">
+        <h4>JavaScript Crash Course For Beginners</h4>
+        <span class="meta">Traversy Media · <b>~1 h 40 m</b></span>
+        <ul>
+          <li>Repaso intensivo de sintaxis</li>
+          <li>Arrays, objetos y funciones</li>
+          <li>Ideal para consolidar</li>
+        </ul>
+        <a class="yt" href="https://www.youtube.com/watch?v=hdI2bqOjy3c" target="_blank" rel="noopener">youtube.com/watch?v=hdI2bqOjy3c</a>
+      </div>
+    </div>
+
+    <div class="vcard reveal" id="v4">
+      <div class="vid-thumb" data-video="5fb2aPlgoys">
+        <img src="https://img.youtube.com/vi/5fb2aPlgoys/maxresdefault.jpg" alt="Miniatura del video: JavaScript DOM Manipulation — Full Course">
+        <button class="play-btn">▶</button>
+      </div>
+      <div class="body">
+        <h4>JavaScript DOM Manipulation — Full Course</h4>
+        <span class="meta">freeCodeCamp.org · <b>~2 h</b></span>
+        <ul>
+          <li>Manipulación total del DOM</li>
+          <li>Eventos y estilos dinámicos</li>
+          <li>El puente hacia interfaces reales</li>
+        </ul>
+        <a class="yt" href="https://www.youtube.com/watch?v=5fb2aPlgoys" target="_blank" rel="noopener">youtube.com/watch?v=5fb2aPlgoys</a>
+      </div>
+    </div>
+
+    <div class="vcard reveal" id="v5">
+      <div class="vid-thumb" data-video="jS4aFq5-91M">
+        <img src="https://img.youtube.com/vi/jS4aFq5-91M/maxresdefault.jpg" alt="Miniatura del video: JavaScript Programming — Full Course">
+        <button class="play-btn">▶</button>
+      </div>
+      <div class="body">
+        <h4>JavaScript Programming — Full Course</h4>
+        <span class="meta">freeCodeCamp.org · <b>~7 h</b></span>
+        <ul>
+          <li>Versión extendida y profunda</li>
+          <li>Muchos ejercicios prácticos</li>
+          <li>Para cuando quieras ir a fondo</li>
+        </ul>
+        <a class="yt" href="https://www.youtube.com/watch?v=jS4aFq5-91M" target="_blank" rel="noopener">youtube.com/watch?v=jS4aFq5-91M</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PLAYGROUND ================= -->
+<section id="playground">
+  <div class="sec-head reveal">
+    <div class="tag">03 · Zona de pruebas</div>
+    <h2>Playground <em>en vivo</em></h2>
+    <p>Elegí un ejemplo, modificalo a tu gusto y ejecutalo. El código corre acá mismo, en tu navegador. Ctrl + Enter para ejecutar.</p>
+  </div>
+
+  <div class="playground reveal">
+    <div class="pg-topbar">
+      <div class="traffic"><i></i><i></i><i></i></div>
+      <div class="title">prototipo.js — sin miedo al error</div>
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-ex="variables" role="tab">01 Variables</button>
+        <button class="tab" data-ex="funciones" role="tab">02 Funciones</button>
+        <button class="tab" data-ex="bucles" role="tab">03 Bucles</button>
+        <button class="tab" data-ex="dom" role="tab">04 DOM</button>
+      </div>
+    </div>
+    <div class="pg-main">
+      <div class="editor-wrap">
+        <textarea id="editor" spellcheck="false" aria-label="Editor de código JavaScript"></textarea>
+        <div class="pg-actions">
+          <button class="btn btn-run" id="btn-run">▶ Ejecutar</button>
+          <button class="btn-mini" id="btn-reset">Reiniciar ejemplo</button>
+          <button class="btn-mini" id="btn-clear">Limpiar salida</button>
+          <span class="kbd">Ctrl + Enter para ejecutar</span>
+        </div>
+      </div>
+      <div class="output-wrap">
+        <div class="output-head">Salida de consola</div>
+        <div id="salida"><div class="line dim empty-state">// la salida de tu código aparecerá aquí</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TIPS ================= -->
+<section id="tips">
+  <div class="sec-head reveal">
+    <div class="tag">04 · Datos de combate</div>
+    <h2>Tips que <em>funcionan</em></h2>
+    <p>Pequeñas verdades que te ahorran horas. Y una máquina de tips por si necesitás un empujón.</p>
+  </div>
+  <div class="tips-grid">
+    <div class="tip-card reveal"><h3>const sobre let</h3><p>Usá const por defecto; solo pasá a let cuando el valor realmente deba cambiar. Menos estados mutables, menos bugs.</p></div>
+    <div class="tip-card reveal"><h3>=== siempre</h3><p>=== compara valor y tipo. == aplica coerción silenciosa y produce sorpresas del tipo 0 == "0".</p></div>
+    <div class="tip-card reveal"><h3>console.table()</h3><p>Para arrays y objetos, console.table() imprime una tabla legible que supera al console.log tradicional.</p></div>
+    <div class="tip-card reveal"><h3>map · filter · reduce</h3><p>Estos tres métodos reemplazan la mayoría de los bucles clásicos y hacen el código más declarativo y limpio.</p></div>
+  </div>
+  <div class="tip-machine reveal">
+    <span class="label">// FRIDAYS dice:</span>
+    <span id="tip-text">Pulsa el botón para recibir un tip aleatorio.</span>
+    <button class="btn btn-ghost" id="btn-tip">Dame un tip</button>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="f-brand">FRIDAY<span class="dot">S</span></div>
+  <p class="quote">"A veces hay que correr antes de poder caminar." — Tony Stark</p>
+  <p class="legal">Protocolo de aprendizaje de JavaScript · Los videos pertenecen a sus autores (freeCodeCamp, Programming with Mosh, Traversy Media) · Hecho con energía de arc-reactor · © <span id="year"></span></p>
+</footer>
+
+<button id="toTop" aria-label="Volver arriba">▲</button>
+
+<!-- Plantillas de código de ejemplo (texto plano, no se ejecutan) -->
+<script type="text/plain" id="ex-variables">
+// 01 · Variables y template literals
+const heroe = "Iron Man";
+let nivel = 1;
+const mision = `Nivel ${nivel}: ${heroe} despegando...`;
+
+console.log(mision);
+nivel = nivel + 1;
+console.log(`Siguiente misión: nivel ${nivel}`);
+
+// Prueba: cambia "Iron Man" por tu nombre y ejecuta de nuevo.
+</script>
+
+<script type="text/plain" id="ex-funciones">
+// 02 · Funciones flecha y .map()
+const heroes = ["Tony", "Steve", "Natasha", "Bruce"];
+const lista = heroes.map(h => `> ${h} en posición`);
+
+lista.forEach(m => console.log(m));
+
+const suma = (a, b) => a + b;
+console.log("suma(7, 5) =", suma(7, 5));
+</script>
+
+<script type="text/plain" id="ex-bucles">
+// 03 · Bucles: for...of y while
+const pasos = ["Cargar armadura", "Calibrar repulsores", "Despegar"];
+
+for (const paso of pasos) {
+  console.log(paso);
+}
+
+let contador = 0;
+while (contador < 3) {
+  console.log(`Iteración ${contador + 1} completada`);
+  contador++;
+}
+</script>
+
+<script type="text/plain" id="ex-dom">
+// 04 · Manipular el DOM
+const tarjeta = document.createElement("div");
+tarjeta.textContent = "Panel creado desde tu código";
+tarjeta.style.cssText = "padding:10px;border:1px solid #f5b942;border-radius:8px;margin-top:8px;color:#f5b942;background:rgba(245,185,66,.08)";
+document.getElementById("salida").appendChild(tarjeta);
+
+console.log("Elemento añadido al panel de salida");
+</script>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- Sistema de videos con miniaturas ---------- */
+  // Función para cargar un video de YouTube al hacer clic en la miniatura
+  function loadYouTubeVideo(frameContainer, videoId) {
+    if (frameContainer.classList.contains("loaded")) return;
+
+    frameContainer.classList.add("loaded");
+
+    var img = frameContainer.querySelector("img");
+    if (img) {
+      img.style.opacity = "0";
+      setTimeout(function() { img.remove(); }, 300);
+    }
+
+    var playBtn = frameContainer.querySelector(".play-btn");
+    if (playBtn) {
+      playBtn.style.opacity = "0";
+      setTimeout(function() { playBtn.remove(); }, 300);
+    }
+
+    var iframe = document.createElement("iframe");
+    iframe.src = "https://www.youtube-nocookie.com/embed/" + videoId + "?autoplay=1";
+    iframe.title = "Video de YouTube";
+    iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+    iframe.referrerPolicy = "strict-origin-when-cross-origin";
+    iframe.allowFullscreen = true;
+
+    frameContainer.appendChild(iframe);
+  }
+
+  // Asignar eventos de clic a todos los frames de video
+  var videoFrames = document.querySelectorAll(".vid-frame, .vid-thumb");
+  videoFrames.forEach(function(frame) {
+    var videoId = frame.getAttribute("data-video");
+    if (videoId) {
+      frame.addEventListener("click", function() {
+        loadYouTubeVideo(this, videoId);
+      });
+      // Añadir aria-label para accesibilidad
+      frame.setAttribute("role", "button");
+      frame.setAttribute("aria-label", "Reproducir video de YouTube");
+      frame.style.cursor = "pointer";
+    }
+  });
+
+  /* ---------- Playground ---------- */
+  var ta = document.getElementById("editor");
+  var salida = document.getElementById("salida");
+  var tabs = Array.prototype.slice.call(document.querySelectorAll(".tab"));
+  var ejemplos = {};
+  tabs.forEach(function(t){ ejemplos[t.dataset.ex] = document.getElementById("ex-" + t.dataset.ex).textContent.trim(); });
+  var actual = "variables";
+  ta.value = ejemplos[actual];
+
+  function esc(s){
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+
+  function ejecutar(){
+    var codigo = ta.value;
+    salida.innerHTML = "";
+    var logs = [];
+    var orig = console.log;
+    console.log = function(){
+      var args = Array.prototype.slice.call(arguments).map(function(x){
+        if (typeof x === "string") return x;
+        try { var s = JSON.stringify(x); return s === undefined ? String(x) : s; }
+        catch(e){ return String(x); }
+      });
+      logs.push(args.join(" "));
+    };
+    try {
+      new Function(codigo)();
+    } catch(e) {
+      logs.push("ERROR: " + (e && e.message ? e.message : e));
+    }
+    console.log = orig;
+    var extra = Array.prototype.slice.call(salida.children);
+    if (logs.length === 0) {
+      salida.innerHTML = '<div class="line dim">// sin salida</div>';
+    } else {
+      salida.innerHTML = logs.map(function(l){
+        var cls = l.indexOf("ERROR:") === 0 ? "line err" : "line";
+        return '<div class="' + cls + '">' + esc(l) + "</div>";
+      }).join("");
+    }
+    extra.forEach(function(el){ salida.appendChild(el); });
+  }
+
+  function cambiarEjemplo(nombre){
+    actual = nombre;
+    ta.value = ejemplos[nombre];
+    salida.innerHTML = '<div class="line dim empty-state">// la salida de tu código aparecerá aquí</div>';
+    tabs.forEach(function(t){
+      t.classList.toggle("active", t.dataset.ex === nombre);
+    });
+    ta.focus();
+  }
+
+  document.getElementById("btn-run").addEventListener("click", ejecutar);
+  document.getElementById("btn-reset").addEventListener("click", function(){ cambiarEjemplo(actual); });
+  document.getElementById("btn-clear").addEventListener("click", function(){
+    salida.innerHTML = '<div class="line dim empty-state">// la salida de tu código aparecerá aquí</div>';
+  });
+  tabs.forEach(function(t){
+    t.addEventListener("click", function(){ cambiarEjemplo(t.dataset.ex); });
+  });
+  ta.addEventListener("keydown", function(e){
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); ejecutar(); }
+  });
+
+  /* ---------- Máquina de tips ---------- */
+  var tips = [
+    "Usá const por defecto; solo usá let cuando el valor vaya a cambiar.",
+    "=== compara valor y tipo; == hace coerción y da sorpresas.",
+    "console.table() imprime arrays y objetos como tablas legibles.",
+    "Los template literals (``) permiten interpolar valores con ${}.",
+    "map, filter y reduce reemplazan la mayoría de los bucles clásicos.",
+    "Leé el error completo de la consola: te dice archivo y línea exacta.",
+    "DevTools es tu mejor aliado: F12 y a inspeccionar sin miedo.",
+    "No copies y pegues: escribir cada ejemplo a mano fija los conceptos.",
+    "Practicá 20 minutos diarios: la repetición supera al talento.",
+    "El hoisting mueve declaraciones var y function al inicio; let y const no.",
+    "document.querySelector() devuelve el primer elemento que coincide con el selector.",
+    "Un proyecto pequeño terminado vale más que diez cursos empezados."
+  ];
+  var tipText = document.getElementById("tip-text");
+  var ultimo = -1;
+  document.getElementById("btn-tip").addEventListener("click", function(){
+    var i;
+    do { i = Math.floor(Math.random() * tips.length); } while (i === ultimo && tips.length > 1);
+    ultimo = i;
+    tipText.textContent = tips[i];
+    tipText.classList.remove("hop");
+    void tipText.offsetWidth;
+    tipText.classList.add("hop");
+  });
+
+  /* ---------- Scroll: nav activo + reveal ---------- */
+  var secciones = ["ruta","videos","playground","tips"];
+  var navLinks = {};
+  secciones.forEach(function(id){
+    navLinks[id] = document.querySelector('nav a[data-target="' + id + '"]');
+  });
+  var revealEls = document.querySelectorAll(".reveal");
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting) { en.target.classList.add("visible"); io.unobserve(en.target); }
+    });
+  }, { threshold: 0.12 });
+  revealEls.forEach(function(el){ io.observe(el); });
+
+  var spy = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting && navLinks[en.target.id]) {
+        secciones.forEach(function(id){ navLinks[id].classList.remove("active"); });
+        navLinks[en.target.id].classList.add("active");
+      }
+    });
+  }, { rootMargin: "-40% 0px -55% 0px" });
+  secciones.forEach(function(id){
+    var sec = document.getElementById(id);
+    if (sec) spy.observe(sec);
+  });
+
+  /* ---------- Volver arriba ---------- */
+  var toTop = document.getElementById("toTop");
+  window.addEventListener("scroll", function(){
+    toTop.classList.toggle("show", window.scrollY > 600);
+  }, { passive: true });
+  toTop.addEventListener("click", function(){ window.scrollTo({ top: 0, behavior: "smooth" }); });
+
+  document.getElementById("year").textContent = new Date().getFullYear();
+})();
+</script>
+</body>
+</html>
